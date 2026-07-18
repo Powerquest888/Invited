@@ -28,16 +28,12 @@ test.describe("host phone-verification auth", () => {
     await page.getByRole("button", { name: /verify & continue/i }).click();
 
     await expect(page).toHaveURL(/\/app$/);
-    await expect(
-      page.getByRole("heading", { name: /welcome, sarah ahmed/i }),
-    ).toBeVisible();
+    await expect(page.getByText(/signed in as sarah ahmed/i)).toBeVisible();
 
     // Session survives a refresh.
     await page.reload();
     await expect(page).toHaveURL(/\/app$/);
-    await expect(
-      page.getByRole("heading", { name: /welcome, sarah ahmed/i }),
-    ).toBeVisible();
+    await expect(page.getByText(/signed in as sarah ahmed/i)).toBeVisible();
 
     // Logout returns to /login.
     await page.getByRole("button", { name: /log out/i }).click();

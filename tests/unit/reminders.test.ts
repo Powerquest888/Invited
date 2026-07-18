@@ -1,6 +1,10 @@
-import { ReminderKind } from "@prisma/client";
+import { ReminderKind, ReminderStatus } from "@prisma/client";
 import { describe, expect, it } from "vitest";
-import { computeReminderSchedule } from "../../src/lib/reminders";
+import {
+  type ExistingReminderJob,
+  computeReminderSchedule,
+  planReminderRegeneration,
+} from "../../src/lib/reminders";
 
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -92,5 +96,101 @@ describe("computeReminderSchedule", () => {
     );
 
     expect(schedule).toHaveLength(0);
+  });
+});
+
+describe("planReminderRegeneration", () => {
+  const now = new Date("2026-01-01T00:00:00Z");
+  // Moved-later event still comfortably in the future.
+  const event = {
+    id: "evt_1",
+    startsAt: new Date("2026-03-01T19:00:00Z"),
+    rsvpDeadline: new Date("2026-02-26T19:00:00Z"),
+  };
+
+  it("deletes all pending jobs and recreates the full schedule", () => {
+    const existing: ExistingReminderJob[] = [
+      {
+        id: "j1",
+        kind: ReminderKind.DEADLINE_MINUS_2D,
+        status: ReminderStatus.PENDING,
+      },
+      {
+        id: "j2",
+        kind: ReminderKind.DEADLINE_DAY,
+        status: ReminderStatus.PENDING,
+      },
+      {
+        id: "j3",
+        kind: ReminderKind.MAYBE_FINAL_NUDGE,
+        status: ReminderStatus.PENDING,
+      },
+      {
+        id: "j4",
+        kind: ReminderKind.EVENT_MINUS_1D,
+        status: ReminderStatus.PENDING,
+      },
+      {
+        id: "j5",
+        kind: ReminderKind.EVENT_MINUS_30M,
+        status: ReminderStatus.PENDING,
+      },
+    ];
+
+    const plan = planReminderRegeneration(event, existing, now);
+
+    expect(plan.toDeleteIds.sort()).toEqual(["j1", "j2", "j3", "j4", "j5"]);
+    expect(plan.toCreate).toHaveLength(5);
+    expect(
+      plan.toCreate.every((r) => r.status === ReminderStatus.PENDING),
+    ).toBe(true);
+  });
+
+  it("never resends an already-sent reminder", () => {
+    const existing: ExistingReminderJob[] = [
+      {
+        id: "sent",
+        kind: ReminderKind.DEADLINE_MINUS_2D,
+        status: ReminderStatus.SENT,
+      },
+      {
+        id: "pending",
+        kind: ReminderKind.EVENT_MINUS_1D,
+        status: ReminderStatus.PENDING,
+      },
+    ];
+
+    const plan = planReminderRegeneration(event, existing, now);
+
+    // The SENT job is preserved (not deleted, not recreated).
+    expect(plan.toDeleteIds).toEqual(["pending"]);
+    const createdKinds = plan.toCreate.map((r) => r.kind);
+    expect(createdKinds).not.toContain(ReminderKind.DEADLINE_MINUS_2D);
+    expect(createdKinds).toContain(ReminderKind.EVENT_MINUS_1D);
+  });
+
+  it("skips recreated reminders whose new time is already past", () => {
+    // Event moved to just 20 minutes out: only the deadline reminders (still
+    // ahead) survive; long-lead reminders are skipped.
+    const soon = {
+      id: "evt_2",
+      startsAt: new Date("2026-01-01T00:20:00Z"),
+      rsvpDeadline: new Date("2026-01-01T00:10:00Z"),
+    };
+    const existing: ExistingReminderJob[] = [
+      {
+        id: "p1",
+        kind: ReminderKind.EVENT_MINUS_30M,
+        status: ReminderStatus.PENDING,
+      },
+    ];
+
+    const plan = planReminderRegeneration(soon, existing, now);
+
+    expect(plan.toDeleteIds).toEqual(["p1"]);
+    const createdKinds = plan.toCreate.map((r) => r.kind).sort();
+    expect(createdKinds).toEqual(
+      [ReminderKind.DEADLINE_DAY, ReminderKind.MAYBE_FINAL_NUDGE].sort(),
+    );
   });
 });
