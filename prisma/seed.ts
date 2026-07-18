@@ -17,7 +17,7 @@ async function main() {
   const host = await prisma.host.create({
     data: {
       name: "Sarah Ahmed",
-      phone: "+15551234567",
+      phone: "+447700900001",
       phoneVerifiedAt: new Date(),
     },
   });
@@ -52,25 +52,25 @@ async function main() {
   const rsvps = [
     {
       guestName: "Priya Patel",
-      guestPhone: "+15550000001",
+      guestPhone: "+447700900101",
       status: RsvpStatus.GOING,
       source: RsvpSource.LINK,
     },
     {
       guestName: "Tom Nguyen",
-      guestPhone: "+15550000002",
+      guestPhone: "+447700900102",
       status: RsvpStatus.MAYBE,
       source: RsvpSource.LINK,
     },
     {
       guestName: "Aisha Khan",
-      guestPhone: "+15550000003",
+      guestPhone: "+447700900103",
       status: RsvpStatus.DECLINED,
       source: RsvpSource.LINK,
     },
     {
       guestName: "Marco Rossi",
-      guestPhone: "+15550000004",
+      guestPhone: "+447700900104",
       status: RsvpStatus.GOING,
       source: RsvpSource.HOST_ADDED,
     },

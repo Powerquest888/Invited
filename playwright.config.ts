@@ -1,5 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const PORT = 3000;
+const baseURL = `http://localhost:${PORT}`;
+
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
@@ -7,6 +10,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: "list",
   use: {
+    baseURL,
     trace: "on-first-retry",
   },
   projects: [
@@ -15,4 +19,16 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
+  webServer: {
+    command: "npm run dev",
+    url: baseURL,
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+    env: {
+      TWILIO_MOCK: "true",
+      SESSION_SECRET:
+        process.env.SESSION_SECRET ??
+        "test-only-insecure-session-secret-not-for-prod",
+    },
+  },
 });

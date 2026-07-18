@@ -52,6 +52,16 @@ model Host {
   events Event[]
 }
 
+// Records each login verification-code request so we can rate-limit them
+// (max 3 per phone per 10 minutes).
+model LoginCodeRequest {
+  id        String   @id @default(cuid())
+  phone     String // E.164
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt])
+}
+
 model Event {
   id           String      @id @default(cuid())
   hostId       String
