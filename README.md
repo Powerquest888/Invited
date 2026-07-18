@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Invited
 
-## Getting Started
+Invited is an event invitation and RSVP web app where a trusted, named host invites guests to an event that has a hard RSVP deadline. Guests RSVP straight from a shareable link with no account — just their name and phone number — and every invitation prominently shows the host's verified name rather than an anonymous link. Because the host needs final numbers to make a booking, every event has an RSVP deadline (always before the event start) and a short "why this deadline matters" message shown to guests. Guests choose Going, Maybe, or Can't make it; Maybes get a final nudge at the deadline and auto-convert to Declined if they don't confirm, so the host's headcount is always real. Automatic SMS reminders keep non-responders and confirmed guests on track, and accepted guests can download an `.ics` calendar file with reminders built in.
 
-First, run the development server:
+## Tech stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Next.js (App Router) + TypeScript + Tailwind CSS
+- PostgreSQL via Prisma ORM
+- Twilio Verify (host phone verification) and Twilio Messaging (reminder SMS)
+- Vitest (unit tests) and Playwright (RSVP happy path)
+- Deployed on Vercel with Postgres on Neon (or Vercel Postgres)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Running locally
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Requires Node.js 20.19+ (or 22+) and a PostgreSQL database.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Install dependencies:
 
-## Learn More
+   ```bash
+   npm install
+   ```
 
-To learn more about Next.js, take a look at the following resources:
+2. Create your local environment file and fill in the values:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   cp .env.example .env
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   See `.env.example` for every variable the app uses (database, Twilio, base URL, cron secret).
 
-## Deploy on Vercel
+3. Generate the Prisma client (and run migrations once models exist):
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   npm run prisma:generate
+   # npm run prisma:migrate   # once the schema defines models
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. Start the dev server:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open [http://localhost:3000](http://localhost:3000).
+
+## Scripts
+
+| Command                | Description                           |
+| ---------------------- | ------------------------------------- |
+| `npm run dev`          | Start the Next.js dev server          |
+| `npm run build`        | Production build                      |
+| `npm start`            | Serve the production build            |
+| `npm run lint`         | Run ESLint                            |
+| `npm run typecheck`    | Run the TypeScript compiler (no emit) |
+| `npm run format`       | Format with Prettier                  |
+| `npm run format:check` | Check formatting with Prettier        |
+| `npm test`             | Run unit tests (Vitest)               |
+| `npm run test:e2e`     | Run end-to-end tests (Playwright)     |

@@ -1,0 +1,12 @@
+// Prisma schema for "Invited".
+// The data model (Host, Event, Rsvp, ReminderJob) is added in a later task;
+// this scaffolding sets up the PostgreSQL datasource and client generator only.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
