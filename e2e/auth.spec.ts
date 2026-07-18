@@ -64,8 +64,10 @@ test.describe("host phone-verification auth", () => {
   test("the public invitation route does not require a session", async ({
     page,
   }) => {
-    const response = await page.goto("/i/sample-slug");
-    expect(response?.status()).toBe(200);
+    // An unknown slug 404s, but the point is it is NOT auth-gated: no redirect
+    // to /login for an unauthenticated visitor.
+    await page.goto("/i/sample-slug");
     await expect(page).toHaveURL(/\/i\/sample-slug$/);
+    await expect(page).not.toHaveURL(/\/login$/);
   });
 });

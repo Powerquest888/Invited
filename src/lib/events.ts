@@ -76,3 +76,12 @@ export function isEventFull(
 ): boolean {
   return typeof guestCap === "number" && goingCount >= guestCap;
 }
+
+/** True when RSVPs are no longer accepted: event not OPEN or past deadline. */
+export function isRsvpClosed(
+  status: string,
+  rsvpDeadline: Date,
+  now: Date = new Date(),
+): boolean {
+  return status !== "OPEN" || now.getTime() > rsvpDeadline.getTime();
+}
