@@ -29,6 +29,7 @@ export default defineConfig({
       SESSION_SECRET:
         process.env.SESSION_SECRET ??
         "test-only-insecure-session-secret-not-for-prod",
+      CRON_SECRET: process.env.CRON_SECRET ?? "test-cron-secret",
     },
   },
 });

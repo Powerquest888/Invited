@@ -45,14 +45,40 @@ Requires Node.js 20.19+ (or 22+) and a PostgreSQL database.
 
 ## Scripts
 
-| Command                | Description                           |
-| ---------------------- | ------------------------------------- |
-| `npm run dev`          | Start the Next.js dev server          |
-| `npm run build`        | Production build                      |
-| `npm start`            | Serve the production build            |
-| `npm run lint`         | Run ESLint                            |
-| `npm run typecheck`    | Run the TypeScript compiler (no emit) |
-| `npm run format`       | Format with Prettier                  |
-| `npm run format:check` | Check formatting with Prettier        |
-| `npm test`             | Run unit tests (Vitest)               |
-| `npm run test:e2e`     | Run end-to-end tests (Playwright)     |
+| Command                     | Description                                   |
+| --------------------------- | --------------------------------------------- |
+| `npm run dev`               | Start the Next.js dev server                  |
+| `npm run build`             | Production build                              |
+| `npm start`                 | Serve the production build                    |
+| `npm run lint`              | Run ESLint                                    |
+| `npm run typecheck`         | Run the TypeScript compiler (no emit)         |
+| `npm run format`            | Format with Prettier                          |
+| `npm run format:check`      | Check formatting with Prettier                |
+| `npm test`                  | Run unit tests (Vitest)                       |
+| `npm run test:e2e`          | Run end-to-end tests (Playwright)             |
+| `npm run prisma:seed`       | Seed a sample host + event                    |
+| `npm run reminders:dry-run` | Preview the SMS each reminder kind would send |
+
+## Reminder engine
+
+Reminders are stored as `ReminderJob` rows and fired by an internal route,
+`POST /api/cron/dispatch`, protected by the `CRON_SECRET` header (either
+`x-cron-secret: <secret>` or `Authorization: Bearer <secret>`). Each run claims
+due jobs with `SELECT … FOR UPDATE SKIP LOCKED` and flips their status so two
+concurrent runs never double-send. Recipients are resolved per reminder kind
+(deadline reminders → still-Maybe guests; event reminders → confirmed Going
+guests); opted-out guests (who texted STOP) are always skipped. Messages go out
+via Twilio Messaging, or are logged when `TWILIO_MOCK=true`.
+
+When the deadline's final Maybe nudge fires, a `MAYBE_AUTOCONVERT` job is
+scheduled for six hours later; when it runs, any RSVP still Maybe flips to
+Declined (recorded with `statusSource = SYSTEM`) so the host's headcount is real.
+
+**Dry run:** `POST /api/cron/dispatch?dryRun=true` reports what would be sent
+without sending or mutating anything, and `npm run reminders:dry-run` prints the
+exact SMS each kind would send for the seeded sample event.
+
+**Scheduling:** `vercel.json` runs the dispatch route every 5 minutes via Vercel
+Cron. Because cron granularity is 5 minutes, the 30-minutes-before reminder may
+land up to ~5 minutes late. If tighter timing is required, we'd move to Inngest
+(flagged for approval before adding).

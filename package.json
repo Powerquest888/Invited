@@ -16,7 +16,8 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "prisma db seed",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "reminders:dry-run": "tsx scripts/reminders-dry-run.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

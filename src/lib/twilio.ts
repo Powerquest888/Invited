@@ -30,6 +30,33 @@ export async function sendVerificationCode(phone: string): Promise<void> {
   await verifyService().verifications.create({ to: phone, channel: "sms" });
 }
 
+function messagingClient() {
+  return twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
+}
+
+/**
+ * Send an outbound reminder SMS to a guest. In mock mode the message is logged
+ * instead of sent, so local dev / CI never contacts Twilio.
+ */
+export async function sendReminderSms(
+  phone: string,
+  body: string,
+): Promise<void> {
+  if (isTwilioMock()) {
+    console.info(`[twilio-mock] SMS to ${phone}: ${body}`);
+    return;
+  }
+  const messagingServiceSid = process.env.TWILIO_MESSAGING_SERVICE_SID;
+  if (!messagingServiceSid) {
+    throw new Error("TWILIO_MESSAGING_SERVICE_SID is not configured.");
+  }
+  await messagingClient().messages.create({
+    to: phone,
+    body,
+    messagingServiceSid,
+  });
+}
+
 /** Check a verification code. Returns true when the code is approved. */
 export async function checkVerificationCode(
   phone: string,

@@ -27,12 +27,22 @@ enum RsvpSource {
   HOST_ADDED
 }
 
+// Who last changed an RSVP's status (for audit, esp. auto-conversion).
+enum RsvpChangeSource {
+  GUEST
+  HOST
+  SYSTEM
+}
+
 enum ReminderKind {
   DEADLINE_MINUS_2D
   DEADLINE_DAY
   MAYBE_FINAL_NUDGE
   EVENT_MINUS_1D
   EVENT_MINUS_30M
+  // Internal job scheduled 6h after MAYBE_FINAL_NUDGE to auto-decline
+  // still-Maybe guests. Not part of the base schedule.
+  MAYBE_AUTOCONVERT
 }
 
 enum ReminderStatus {
@@ -77,22 +87,24 @@ model Event {
   status       EventStatus @default(DRAFT)
   createdAt    DateTime    @default(now())
 
-  host          Host          @relation(fields: [hostId], references: [id], onDelete: Cascade)
-  rsvps         Rsvp[]
-  reminderJobs  ReminderJob[]
+  host         Host          @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  rsvps        Rsvp[]
+  reminderJobs ReminderJob[]
 
   @@index([hostId])
 }
 
 model Rsvp {
-  id          String     @id @default(cuid())
-  eventId     String
-  guestName   String
-  guestPhone  String // E.164
-  status      RsvpStatus
-  source      RsvpSource @default(LINK)
-  respondedAt DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  id           String           @id @default(cuid())
+  eventId      String
+  guestName    String
+  guestPhone   String // E.164
+  status       RsvpStatus
+  source       RsvpSource       @default(LINK)
+  statusSource RsvpChangeSource @default(GUEST)
+  optedOut     Boolean          @default(false)
+  respondedAt  DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
 
   event        Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
   reminderJobs ReminderJob[]
@@ -109,6 +121,7 @@ model ReminderJob {
   scheduledFor DateTime
   sentAt       DateTime?
   status       ReminderStatus @default(PENDING)
+  error        String?
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
   rsvp  Rsvp? @relation(fields: [rsvpId], references: [id], onDelete: SetNull)
