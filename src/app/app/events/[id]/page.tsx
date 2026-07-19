@@ -2,8 +2,10 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { closeRsvps } from "@/app/app/actions";
+import { AddToCalendar } from "@/components/add-to-calendar";
 import { requireHostId } from "@/lib/auth";
 import { computeRsvpCounts, isEventFull } from "@/lib/events";
+import { googleCalendarUrl, outlookCalendarUrl } from "@/lib/ics";
 import { prisma } from "@/lib/prisma";
 import { CopyLinkButton, EditTimesForm } from "./event-controls";
 
@@ -42,7 +44,10 @@ export default async function EventDashboard({
 
   const event = await prisma.event.findUnique({
     where: { id },
-    include: { rsvps: { orderBy: { updatedAt: "desc" } } },
+    include: {
+      host: { select: { name: true } },
+      rsvps: { orderBy: { updatedAt: "desc" } },
+    },
   });
 
   if (!event) notFound();
@@ -51,6 +56,21 @@ export default async function EventDashboard({
   const counts = computeRsvpCounts(event.rsvps);
   const full = isEventFull(counts.going, event.guestCap);
   const shareUrl = `${await shareBaseUrl()}/i/${event.slug}`;
+
+  const calInput = {
+    uid: `${event.slug}@invited`,
+    title: event.title,
+    startsAt: event.startsAt,
+    endsAt: event.endsAt,
+    location: event.location,
+    hostName: event.host.name,
+    whyDeadline: event.whyDeadline,
+  };
+  const calendar = {
+    ics: `/i/${event.slug}/calendar.ics`,
+    google: googleCalendarUrl(calInput),
+    outlook: outlookCalendarUrl(calInput),
+  };
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
@@ -99,6 +119,7 @@ export default async function EventDashboard({
           </code>
           <CopyLinkButton url={shareUrl} />
         </div>
+        <AddToCalendar links={calendar} />
       </section>
 
       <section className="flex flex-col gap-2">

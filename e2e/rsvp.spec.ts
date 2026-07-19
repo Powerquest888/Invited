@@ -69,7 +69,7 @@ test.describe("public invitation and RSVP flow", () => {
       page.getByRole("heading", { name: /you're in/i }),
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: /add to calendar/i }),
+      page.getByRole("link", { name: /apple \/ \.ics/i }),
     ).toBeVisible();
     await expect(page.getByText(/1 day and 30 minutes/i)).toBeVisible();
 

@@ -2,6 +2,10 @@
 
 import { RsvpStatus } from "@prisma/client";
 import { useActionState, useState } from "react";
+import {
+  AddToCalendar,
+  type CalendarLinks,
+} from "@/components/add-to-calendar";
 import { type RsvpActionState, submitRsvp } from "./actions";
 
 const initialState: RsvpActionState = { ok: false };
@@ -15,12 +19,26 @@ const OPTIONS: { value: RsvpStatus; label: string }[] = [
 const inputClass =
   "w-full rounded-lg border border-zinc-300 px-4 py-3 text-base dark:border-zinc-700 dark:bg-zinc-900";
 
-export function RsvpPanel({ slug, isFull }: { slug: string; isFull: boolean }) {
+export function RsvpPanel({
+  slug,
+  isFull,
+  calendar,
+}: {
+  slug: string;
+  isFull: boolean;
+  calendar: CalendarLinks;
+}) {
   const [state, action, pending] = useActionState(submitRsvp, initialState);
   const [choice, setChoice] = useState<RsvpStatus | null>(null);
 
   if (state.ok && state.status) {
-    return <Confirmation status={state.status} name={state.guestName} />;
+    return (
+      <Confirmation
+        status={state.status}
+        name={state.guestName}
+        calendar={calendar}
+      />
+    );
   }
 
   return (
@@ -110,7 +128,15 @@ export function RsvpPanel({ slug, isFull }: { slug: string; isFull: boolean }) {
   );
 }
 
-function Confirmation({ status, name }: { status: RsvpStatus; name?: string }) {
+function Confirmation({
+  status,
+  name,
+  calendar,
+}: {
+  status: RsvpStatus;
+  name?: string;
+  calendar: CalendarLinks;
+}) {
   const positive = status === RsvpStatus.GOING || status === RsvpStatus.MAYBE;
 
   const headline =
@@ -134,14 +160,7 @@ function Confirmation({ status, name }: { status: RsvpStatus; name?: string }) {
 
       {positive ? (
         <>
-          <button
-            type="button"
-            disabled
-            title="Coming soon"
-            className="cursor-not-allowed rounded-full border border-zinc-300 px-5 py-3 text-base font-medium opacity-60 dark:border-zinc-700"
-          >
-            Add to calendar
-          </button>
+          <AddToCalendar links={calendar} />
           <p className="text-sm text-zinc-500">
             We&apos;ll text you a reminder 1 day and 30 minutes before the
             event.

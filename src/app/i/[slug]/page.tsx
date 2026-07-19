@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { computeRsvpCounts, isEventFull, isRsvpClosed } from "@/lib/events";
+import { googleCalendarUrl, outlookCalendarUrl } from "@/lib/ics";
 import { prisma } from "@/lib/prisma";
 import { RsvpPanel } from "./rsvp-panel";
 
@@ -74,6 +75,21 @@ export default async function InvitePage({
   const verified = event.host.phoneVerifiedAt !== null;
   const closed = isRsvpClosed(event.status, event.rsvpDeadline);
 
+  const calInput = {
+    uid: `${event.slug}@invited`,
+    title: event.title,
+    startsAt: event.startsAt,
+    endsAt: event.endsAt,
+    location: event.location,
+    hostName: event.host.name,
+    whyDeadline: event.whyDeadline,
+  };
+  const calendar = {
+    ics: `/i/${event.slug}/calendar.ics`,
+    google: googleCalendarUrl(calInput),
+    outlook: outlookCalendarUrl(calInput),
+  };
+
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 p-6">
       <header className="flex flex-col gap-1">
@@ -130,7 +146,7 @@ export default async function InvitePage({
           </p>
         </section>
       ) : (
-        <RsvpPanel slug={event.slug} isFull={full} />
+        <RsvpPanel slug={event.slug} isFull={full} calendar={calendar} />
       )}
     </main>
   );
