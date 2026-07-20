@@ -82,3 +82,18 @@ exact SMS each kind would send for the seeded sample event.
 Cron. Because cron granularity is 5 minutes, the 30-minutes-before reminder may
 land up to ~5 minutes late. If tighter timing is required, we'd move to Inngest
 (flagged for approval before adding).
+
+## Host dashboard
+
+The event dashboard (`/app/events/[id]`) is the host's "final numbers" control
+room: a countdown to the RSVP deadline that switches to a
+"Your final number is N — time to book" banner once the deadline passes, and a
+copyable plain-text guest list for pasting into a booking email.
+
+Hosts can **add expected guests by hand** (name + phone, stored as `HOST_ADDED`
+with status Maybe) so reminder nudges reach people who never opened the link,
+and trigger **"Nudge non-responders now"**, which queues an immediate reminder
+to still-Maybe guests. The nudge is rate-limited server-side to once per 24h per
+event (tracked via `Event.lastNudgeAt`). Hosts can also close/reopen RSVPs and
+**cancel** an event — cancelling skips its pending reminders and texts the Going
+guests that it's off.

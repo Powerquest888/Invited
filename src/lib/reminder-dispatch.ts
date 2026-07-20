@@ -126,6 +126,18 @@ export function renderReminderMessage(
   }
 }
 
+/** SMS sent to GOING guests when a host cancels an event (≤160 chars). */
+export function renderCancellationMessage(
+  hostName: string,
+  eventTitle: string,
+): string {
+  return fit(
+    `${hostName} has cancelled "`,
+    eventTitle,
+    `". Apologies — no need to come along.`,
+  );
+}
+
 /** Assemble `before + title + after`, truncating the title to fit 160 chars. */
 function fit(before: string, title: string, after: string): string {
   const room = SMS_MAX_LENGTH - before.length - after.length;

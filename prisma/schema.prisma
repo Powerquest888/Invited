@@ -85,6 +85,7 @@ model Event {
   guestCap     Int?
   slug         String      @unique // short unguessable public id
   status       EventStatus @default(DRAFT)
+  lastNudgeAt  DateTime? // last manual "nudge non-responders" (rate-limit)
   createdAt    DateTime    @default(now())
 
   host         Host          @relation(fields: [hostId], references: [id], onDelete: Cascade)
