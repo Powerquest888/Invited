@@ -1,0 +1,132 @@
+// Prisma schema for "Invited".
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EventStatus {
+  DRAFT
+  OPEN
+  CLOSED
+  CANCELLED
+}
+
+enum RsvpStatus {
+  GOING
+  MAYBE
+  DECLINED
+}
+
+enum RsvpSource {
+  LINK
+  HOST_ADDED
+}
+
+// Who last changed an RSVP's status (for audit, esp. auto-conversion).
+enum RsvpChangeSource {
+  GUEST
+  HOST
+  SYSTEM
+}
+
+enum ReminderKind {
+  DEADLINE_MINUS_2D
+  DEADLINE_DAY
+  MAYBE_FINAL_NUDGE
+  EVENT_MINUS_1D
+  EVENT_MINUS_30M
+  // Internal job scheduled 6h after MAYBE_FINAL_NUDGE to auto-decline
+  // still-Maybe guests. Not part of the base schedule.
+  MAYBE_AUTOCONVERT
+}
+
+enum ReminderStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+model Host {
+  id              String    @id @default(cuid())
+  name            String
+  phone           String    @unique // E.164
+  phoneVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+
+  events Event[]
+}
+
+// Records each login verification-code request so we can rate-limit them
+// (max 3 per phone per 10 minutes).
+model LoginCodeRequest {
+  id        String   @id @default(cuid())
+  phone     String // E.164
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model Event {
+  id           String      @id @default(cuid())
+  hostId       String
+  title        String
+  description  String?
+  location     String?
+  startsAt     DateTime
+  endsAt       DateTime?
+  rsvpDeadline DateTime
+  whyDeadline  String
+  guestCap     Int?
+  slug         String      @unique // short unguessable public id
+  status       EventStatus @default(DRAFT)
+  lastNudgeAt  DateTime? // last manual "nudge non-responders" (rate-limit)
+  createdAt    DateTime    @default(now())
+
+  host         Host          @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  rsvps        Rsvp[]
+  reminderJobs ReminderJob[]
+
+  @@index([hostId])
+}
+
+model Rsvp {
+  id           String           @id @default(cuid())
+  eventId      String
+  guestName    String
+  guestPhone   String // E.164
+  status       RsvpStatus
+  source       RsvpSource       @default(LINK)
+  statusSource RsvpChangeSource @default(GUEST)
+  optedOut     Boolean          @default(false)
+  respondedAt  DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  event        Event         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  reminderJobs ReminderJob[]
+
+  @@unique([eventId, guestPhone])
+  @@index([eventId])
+}
+
+model ReminderJob {
+  id           String         @id @default(cuid())
+  eventId      String
+  rsvpId       String?
+  kind         ReminderKind
+  scheduledFor DateTime
+  sentAt       DateTime?
+  status       ReminderStatus @default(PENDING)
+  error        String?
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  rsvp  Rsvp? @relation(fields: [rsvpId], references: [id], onDelete: SetNull)
+
+  @@index([eventId])
+  @@index([status, scheduledFor])
+}

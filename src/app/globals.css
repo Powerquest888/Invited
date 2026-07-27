@@ -1,26 +1,85 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Dark variants are opt-in via a `.dark` ancestor, never the OS setting, so the
+   paper-and-ink palette renders consistently regardless of system theme. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-paper: #f4f3ee;
+  --color-card: #fdfcf9;
+  --color-ink: #17251e;
+  --color-ink-soft: #4b5a52;
+  --color-line: #d8d6cc;
+  --color-green: #175c43;
+  --color-green-soft: #e3eee7;
+  --color-amber: #a85b00;
+  --color-amber-soft: #f6ead7;
+  --color-red: #9c3b22;
+  --color-red-soft: #f4e3dd;
+  --color-stamp: #b4452a;
+
+  --font-sans: var(--font-public-sans), system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 3px solid var(--color-green);
+  outline-offset: 2px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Rotated "Reply by [date]" stamp — the invitation's signature element. */
+.stamp {
+  display: inline-block;
+  transform: rotate(-4deg);
+  border: 2.5px solid var(--color-stamp);
+  color: var(--color-stamp);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--color-stamp) 4%, transparent);
+}
+
+@layer components {
+  .btn {
+    @apply border-ink bg-ink text-card inline-flex items-center justify-center rounded-full border-[1.5px] px-[22px] py-[11px] text-[15px] font-semibold transition-transform hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0;
+  }
+  .btn-ghost {
+    @apply border-ink text-ink hover:bg-ink/[0.06] bg-transparent hover:translate-y-0;
+  }
+  .btn-danger {
+    @apply border-red text-red hover:bg-red/[0.06] bg-transparent hover:translate-y-0;
+  }
+  .field {
+    @apply border-line bg-card text-ink w-full rounded-[10px] border-[1.5px] px-[14px] py-[11px] text-[15px];
+  }
+  .field:focus {
+    @apply border-green outline-none;
+    box-shadow: 0 0 0 3px var(--color-green-soft);
+  }
+  .field-label {
+    @apply text-ink-soft block text-[11px] font-bold tracking-[0.12em] uppercase;
+  }
+  .card {
+    @apply border-line bg-card rounded-[16px] border-[1.5px];
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .stamp {
+    transform: none;
+  }
 }
