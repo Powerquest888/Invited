@@ -38,33 +38,29 @@ export default async function AppHome() {
   });
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-5 py-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Your events</h1>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <h1 className="font-serif text-[32px] font-semibold tracking-[-0.01em]">
+            Your events
+          </h1>
+          <p className="text-ink-soft mt-1 text-sm">
             Signed in{session.hostName ? ` as ${session.hostName}` : ""}.
           </p>
         </div>
         <form action={logout}>
-          <button
-            type="submit"
-            className="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium dark:border-zinc-700"
-          >
+          <button type="submit" className="btn btn-ghost !px-4 !py-2 !text-sm">
             Log out
           </button>
         </form>
       </div>
 
-      <Link
-        href="/app/new"
-        className="inline-flex w-fit items-center rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white dark:bg-white dark:text-zinc-900"
-      >
+      <Link href="/app/new" className="btn w-fit">
         + New event
       </Link>
 
       {events.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
+        <p className="border-line text-ink-soft rounded-[14px] border border-dashed p-8 text-center text-sm">
           No events yet. Create your first one to start collecting RSVPs.
         </p>
       ) : (
@@ -76,18 +72,20 @@ export default async function AppHome() {
               <li key={event.id}>
                 <Link
                   href={`/app/events/${event.id}`}
-                  className="block rounded-lg border border-zinc-200 p-4 transition-colors hover:border-zinc-400 dark:border-zinc-800 dark:hover:border-zinc-600"
+                  className="card hover:border-ink block p-[18px] transition-colors"
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-medium">{event.title}</span>
-                    <span className="text-xs tracking-wide text-zinc-500 uppercase">
+                    <span className="font-serif text-[20px] font-semibold">
+                      {event.title}
+                    </span>
+                    <span className="text-ink-soft text-xs tracking-wide uppercase">
                       {event.status}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                  <p className="text-ink-soft mt-1 font-mono text-[12.5px]">
                     {formatDateTime(event.startsAt)}
                   </p>
-                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+                  <div className="text-ink-soft mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-[12.5px]">
                     <span>
                       Going {counts.going}
                       {event.guestCap ? `/${event.guestCap}` : ""}

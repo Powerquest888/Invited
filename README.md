@@ -97,3 +97,16 @@ to still-Maybe guests. The nudge is rate-limited server-side to once per 24h per
 event (tracked via `Event.lastNudgeAt`). Hosts can also close/reopen RSVPs and
 **cancel** an event — cancelling skips its pending reminders and texts the Going
 guests that it's off.
+
+## Design
+
+The UI follows an editorial paper-and-green system. The palette and typography
+(Fraunces for display, Public Sans for body, IBM Plex Mono for meta) are defined
+once as `@theme` tokens in `src/app/globals.css` and consumed through Tailwind
+utilities (`bg-paper`, `text-ink`, `border-line`, `font-serif`, …) plus a few
+component classes (`.btn`, `.field`, `.card`, `.stamp`). Fonts are self-hosted
+via `next/font`. The guest invitation (`/i/[slug]`) leads with the host's name
+and a rotated "Reply by" stamp, with an amber "why this deadline matters"
+callout. Dark variants are opt-in via a `.dark` ancestor (never the OS setting),
+every interactive element has a visible green focus ring, and all non-essential
+motion is disabled under `prefers-reduced-motion`.

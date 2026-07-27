@@ -6,9 +6,8 @@ import { createEvent, type EventFormState } from "@/app/app/actions";
 
 const initialState: EventFormState = {};
 
-const labelClass = "text-sm font-medium";
-const inputClass =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900";
+const labelClass = "field-label";
+const inputClass = "field";
 
 export default function NewEventPage() {
   const [state, action, pending] = useActionState(createEvent, initialState);
@@ -24,17 +23,20 @@ export default function NewEventPage() {
       : null;
 
   return (
-    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 p-6">
+    <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 px-5 py-8">
       <div>
-        <Link href="/app" className="text-sm text-zinc-500 hover:underline">
+        <Link
+          href="/app"
+          className="text-ink-soft font-mono text-[12.5px] hover:underline"
+        >
           ← Back to events
         </Link>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight">
+        <h1 className="mt-2 font-serif text-[32px] font-semibold tracking-[-0.01em]">
           New event
         </h1>
       </div>
 
-      <form action={action} className="flex flex-col gap-4">
+      <form action={action} className="card flex flex-col gap-[18px] p-6">
         <label className="flex flex-col gap-1">
           <span className={labelClass}>Title</span>
           <input
@@ -77,7 +79,7 @@ export default function NewEventPage() {
             className={inputClass}
           />
           {clientDeadlineError ? (
-            <span role="alert" className="text-sm text-red-600">
+            <span role="alert" className="text-red text-sm font-semibold">
               {clientDeadlineError}
             </span>
           ) : null}
@@ -107,7 +109,7 @@ export default function NewEventPage() {
         </label>
 
         {state.error ? (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-red text-sm font-semibold">
             {state.error}
           </p>
         ) : null}
@@ -115,7 +117,7 @@ export default function NewEventPage() {
         <button
           type="submit"
           disabled={pending || clientDeadlineError !== null}
-          className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-zinc-900"
+          className="btn w-fit"
         >
           {pending ? "Creating…" : "Create event"}
         </button>

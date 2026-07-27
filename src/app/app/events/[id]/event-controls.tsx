@@ -9,8 +9,7 @@ import {
   updateEventTimes,
 } from "@/app/app/actions";
 
-const inputClass =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900";
+const inputClass = "field";
 
 function useCopy(text: string): [boolean, () => void] {
   const [copied, setCopied] = useState(false);
@@ -32,7 +31,7 @@ export function CopyLinkButton({ url }: { url: string }) {
     <button
       type="button"
       onClick={copy}
-      className="rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium dark:border-zinc-700"
+      className="btn btn-ghost !px-4 !py-2 !text-sm"
     >
       {copied ? "Copied!" : "Copy link"}
     </button>
@@ -45,7 +44,7 @@ export function CopySummaryButton({ summary }: { summary: string }) {
     <button
       type="button"
       onClick={copy}
-      className="w-fit rounded-md border border-zinc-300 px-3 py-2 text-sm font-medium dark:border-zinc-700"
+      className="btn btn-ghost w-fit !px-4 !py-2 !text-sm"
     >
       {copied ? "Copied!" : "Copy guest list"}
     </button>
@@ -66,23 +65,23 @@ export function AddGuestForm({ eventId }: { eventId: string }) {
       className="flex flex-col gap-2 sm:flex-row sm:items-end"
     >
       <input type="hidden" name="eventId" value={eventId} />
-      <label className="flex flex-1 flex-col gap-1">
-        <span className="text-sm font-medium">Name</span>
+      <label className="flex flex-1 flex-col gap-1.5">
+        <span className="field-label">Name</span>
         <input name="guestName" required className={inputClass} />
       </label>
-      <label className="flex flex-1 flex-col gap-1">
-        <span className="text-sm font-medium">Mobile number</span>
+      <label className="flex flex-1 flex-col gap-1.5">
+        <span className="field-label">Mobile number</span>
         <input name="guestPhone" required className={inputClass} />
       </label>
       <button
         type="submit"
         disabled={pending}
-        className="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium disabled:opacity-50 dark:border-zinc-700"
+        className="btn btn-ghost !px-4 !py-2 !text-sm"
       >
         {pending ? "Adding…" : "Add guest"}
       </button>
       {state.error ? (
-        <p role="alert" className="text-sm text-red-600 sm:w-full">
+        <p role="alert" className="text-red text-sm font-semibold sm:w-full">
           {state.error}
         </p>
       ) : null}
@@ -110,15 +109,15 @@ export function NudgeButton({
       <button
         type="submit"
         disabled={pending || disabled}
-        className="w-fit rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium disabled:opacity-50 dark:border-zinc-700"
+        className="btn btn-ghost w-fit !px-4 !py-2 !text-sm"
       >
         {pending ? "Queuing…" : "Nudge non-responders now"}
       </button>
       {disabled && hint ? (
-        <p className="text-xs text-zinc-500">{hint}</p>
+        <p className="text-ink-soft text-xs">{hint}</p>
       ) : null}
       {state.error ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-red text-sm font-semibold">
           {state.error}
         </p>
       ) : null}
@@ -141,10 +140,7 @@ export function CancelEventButton({ eventId }: { eventId: string }) {
       }}
     >
       <input type="hidden" name="eventId" value={eventId} />
-      <button
-        type="submit"
-        className="rounded-full border border-red-300 px-4 py-2 text-sm font-medium text-red-700 dark:border-red-800 dark:text-red-400"
-      >
+      <button type="submit" className="btn btn-danger !px-4 !py-2 !text-sm">
         Cancel event
       </button>
     </form>
@@ -216,14 +212,14 @@ export function EditTimesForm({
         ) : null}
       </label>
       {state.error ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-red text-sm font-semibold">
           {state.error}
         </p>
       ) : null}
       <button
         type="submit"
         disabled={pending || clientError !== null}
-        className="w-fit rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium disabled:opacity-50 dark:border-zinc-700"
+        className="btn btn-ghost w-fit !px-4 !py-2 !text-sm"
       >
         {pending ? "Saving…" : "Save timing"}
       </button>

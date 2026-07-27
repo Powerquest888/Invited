@@ -31,17 +31,19 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-5 py-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Host sign in</h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <h1 className="font-serif text-[32px] font-semibold tracking-[-0.01em]">
+          Host sign in
+        </h1>
+        <p className="text-ink-soft mt-1 text-sm">
           We verify hosts by phone — no passwords.
         </p>
       </div>
 
       {phase === "request" ? (
         <form action={reqAction} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="field-label flex flex-col gap-1.5">
             Your name
             <input
               name="name"
@@ -50,10 +52,10 @@ export default function LoginPage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="rounded-md border border-zinc-300 px-3 py-2 text-base"
+              className="field"
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="field-label flex flex-col gap-1.5">
             Mobile number
             <input
               name="phone"
@@ -61,19 +63,15 @@ export default function LoginPage() {
               autoComplete="tel"
               required
               placeholder="07700 900123"
-              className="rounded-md border border-zinc-300 px-3 py-2 text-base"
+              className="field"
             />
           </label>
           {reqState.error ? (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-red text-sm font-semibold">
               {reqState.error}
             </p>
           ) : null}
-          <button
-            type="submit"
-            disabled={reqPending}
-            className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60 dark:bg-white dark:text-zinc-900"
-          >
+          <button type="submit" disabled={reqPending} className="btn">
             {reqPending ? "Sending…" : "Send code"}
           </button>
         </form>
@@ -81,11 +79,11 @@ export default function LoginPage() {
         <form action={verAction} className="flex flex-col gap-4">
           <input type="hidden" name="name" value={name} />
           <input type="hidden" name="phone" value={phone} />
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="text-ink-soft text-sm">
             Enter the 6-digit code we sent to{" "}
-            <span className="font-medium">{phone}</span>.
+            <span className="text-ink font-medium">{phone}</span>.
           </p>
-          <label className="flex flex-col gap-1 text-sm font-medium">
+          <label className="field-label flex flex-col gap-1.5">
             Verification code
             <input
               name="code"
@@ -94,25 +92,21 @@ export default function LoginPage() {
               pattern="\d{6}"
               maxLength={6}
               required
-              className="rounded-md border border-zinc-300 px-3 py-2 text-base tracking-widest"
+              className="field tracking-widest"
             />
           </label>
           {verState.error ? (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="text-red text-sm font-semibold">
               {verState.error}
             </p>
           ) : null}
-          <button
-            type="submit"
-            disabled={verPending}
-            className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60 dark:bg-white dark:text-zinc-900"
-          >
+          <button type="submit" disabled={verPending} className="btn">
             {verPending ? "Verifying…" : "Verify & continue"}
           </button>
           <button
             type="button"
             onClick={() => setPhase("request")}
-            className="text-sm text-zinc-500 underline"
+            className="text-ink-soft text-sm underline"
           >
             Use a different number
           </button>

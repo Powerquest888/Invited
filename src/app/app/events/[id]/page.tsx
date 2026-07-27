@@ -97,48 +97,50 @@ export default async function EventDashboard({
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 p-6">
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-5 py-8">
       <div>
-        <Link href="/app" className="text-sm text-zinc-500 hover:underline">
+        <Link
+          href="/app"
+          className="text-ink-soft font-mono text-[12.5px] hover:underline"
+        >
           ← Back to events
         </Link>
-        <div className="mt-2 flex items-start justify-between gap-4">
-          <h1 className="text-2xl font-semibold tracking-tight">
+        <p className="field-label mt-3">Organiser dashboard</p>
+        <div className="mt-1 flex items-start justify-between gap-4">
+          <h1 className="font-serif text-[32px] font-semibold tracking-[-0.01em]">
             {event.title}
           </h1>
-          <span className="text-xs tracking-wide text-zinc-500 uppercase">
+          <span className="text-ink-soft mt-2 text-xs tracking-wide uppercase">
             {event.status}
           </span>
         </div>
         {event.location ? (
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="text-ink-soft mt-1 font-mono text-[13px]">
             {event.location}
           </p>
         ) : null}
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="text-ink-soft mt-1 font-mono text-[13px]">
           Starts {formatDateTime(event.startsAt)} · RSVP by{" "}
           {formatDateTime(event.rsvpDeadline)}
         </p>
       </div>
 
       {event.status === "CANCELLED" ? (
-        <div className="rounded-lg border border-zinc-300 bg-zinc-100 p-4 text-center dark:border-zinc-700 dark:bg-zinc-900">
-          <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <div className="border-line bg-paper rounded-[14px] border-[1.5px] p-4 text-center">
+          <p className="text-ink-soft text-sm font-medium">
             This event has been cancelled.
           </p>
         </div>
       ) : deadlinePassed ? (
-        <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-center dark:border-emerald-800 dark:bg-emerald-950">
-          <p className="text-lg font-semibold text-emerald-800 dark:text-emerald-300">
+        <div className="border-green bg-green-soft rounded-[14px] border-[1.5px] p-5 text-center">
+          <p className="text-green font-serif text-[22px] font-semibold">
             Your final number is {counts.going} — time to book
           </p>
         </div>
       ) : (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-center dark:border-amber-800 dark:bg-amber-950">
-          <p className="text-xs tracking-wide text-amber-700 uppercase dark:text-amber-400">
-            RSVP deadline
-          </p>
-          <p className="mt-1 font-mono text-lg font-semibold text-amber-900 dark:text-amber-200">
+        <div className="border-amber bg-amber-soft rounded-[14px] border-[1.5px] p-5 text-center">
+          <p className="text-amber field-label">RSVP deadline</p>
+          <p className="text-amber mt-1 font-mono text-[22px] font-semibold">
             {countdown}
           </p>
         </div>
@@ -152,16 +154,17 @@ export default async function EventDashboard({
               ? `${counts.going}/${event.guestCap}${full ? " · full" : ""}`
               : String(counts.going)
           }
+          tone="green"
         />
-        <Stat label="Maybe" value={String(counts.maybe)} />
-        <Stat label="Declined" value={String(counts.declined)} />
-        <Stat label="On list" value={String(counts.responded)} />
+        <Stat label="Maybe" value={String(counts.maybe)} tone="amber" />
+        <Stat label="Declined" value={String(counts.declined)} tone="red" />
+        <Stat label="On list" value={String(counts.responded)} tone="ink" />
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">Shareable link</h2>
+        <h2 className="field-label">Shareable link</h2>
         <div className="flex flex-wrap items-center gap-2">
-          <code className="flex-1 truncate rounded-md border border-zinc-200 px-3 py-2 text-sm dark:border-zinc-800">
+          <code className="border-line bg-card flex-1 truncate rounded-[10px] border-[1.5px] px-3 py-2 font-mono text-sm">
             {shareUrl}
           </code>
           <CopyLinkButton url={shareUrl} />
@@ -170,28 +173,25 @@ export default async function EventDashboard({
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">Responses</h2>
+        <h2 className="field-label">Responses</h2>
         {event.rsvps.length === 0 ? (
-          <p className="text-sm text-zinc-500">No responses yet.</p>
+          <p className="card text-ink-soft p-6 text-sm">No responses yet.</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
+          <ul className="card divide-line flex flex-col divide-y overflow-hidden">
             {event.rsvps.map((rsvp) => (
               <li
                 key={rsvp.id}
-                className="flex items-center justify-between gap-3 py-2 text-sm"
+                className="flex items-center justify-between gap-3 px-[18px] py-3 text-[15px]"
               >
-                <span className="font-medium">
+                <span className="font-semibold">
                   {rsvp.guestName}
                   {rsvp.source === "HOST_ADDED" ? (
-                    <span className="ml-2 text-xs font-normal text-zinc-400">
+                    <span className="text-ink-soft ml-2 text-xs font-normal">
                       added by you
                     </span>
                   ) : null}
                 </span>
-                <span className="text-zinc-600 dark:text-zinc-400">
-                  {statusLabel[rsvp.status] ?? rsvp.status} ·{" "}
-                  {formatDateTime(rsvp.updatedAt)}
-                </span>
+                <StatusPill status={rsvp.status} />
               </li>
             ))}
           </ul>
@@ -200,16 +200,16 @@ export default async function EventDashboard({
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="text-sm font-medium">Add an expected guest</h2>
-        <p className="text-xs text-zinc-500">
+        <h2 className="field-label">Add an expected guest</h2>
+        <p className="text-ink-soft text-xs">
           Adds them to the reminder list so nudges reach people who never opened
           the link.
         </p>
         <AddGuestForm eventId={event.id} />
       </section>
 
-      <section className="flex flex-col gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-        <h2 className="text-sm font-medium">Host tools</h2>
+      <section className="border-line flex flex-col gap-3 border-t pt-6">
+        <h2 className="field-label">Host tools</h2>
         {event.status !== "CANCELLED" ? (
           <NudgeButton
             eventId={event.id}
@@ -224,7 +224,7 @@ export default async function EventDashboard({
               <input type="hidden" name="eventId" value={event.id} />
               <button
                 type="submit"
-                className="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium dark:border-zinc-700"
+                className="btn btn-ghost !px-4 !py-2 !text-sm"
               >
                 Close RSVPs now
               </button>
@@ -235,7 +235,7 @@ export default async function EventDashboard({
               <input type="hidden" name="eventId" value={event.id} />
               <button
                 type="submit"
-                className="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium dark:border-zinc-700"
+                className="btn btn-ghost !px-4 !py-2 !text-sm"
               >
                 Reopen RSVPs
               </button>
@@ -246,15 +246,15 @@ export default async function EventDashboard({
           ) : null}
         </div>
         {event.status === "CLOSED" ? (
-          <p className="text-sm text-zinc-500">
+          <p className="text-ink-soft text-sm">
             RSVPs are closed for this event.
           </p>
         ) : null}
       </section>
 
-      <section className="flex flex-col gap-3 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-        <h2 className="text-sm font-medium">Edit timing</h2>
-        <p className="text-xs text-zinc-500">
+      <section className="border-line flex flex-col gap-3 border-t pt-6">
+        <h2 className="field-label">Edit timing</h2>
+        <p className="text-ink-soft text-xs">
           Changing these regenerates pending reminders; already-sent reminders
           are never resent.
         </p>
@@ -268,11 +268,44 @@ export default async function EventDashboard({
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+const STAT_TONE: Record<string, string> = {
+  green: "border-green bg-green-soft text-green",
+  amber: "border-amber bg-amber-soft text-amber",
+  red: "border-red bg-red-soft text-red",
+  ink: "border-line bg-card text-ink",
+};
+
+function Stat({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone: keyof typeof STAT_TONE;
+}) {
   return (
-    <div className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
-      <p className="text-xs text-zinc-500">{label}</p>
-      <p className="mt-1 text-lg font-semibold">{value}</p>
+    <div className={`rounded-[14px] border-[1.5px] p-4 ${STAT_TONE[tone]}`}>
+      <p className="font-serif text-[28px] leading-none font-bold">{value}</p>
+      <p className="field-label mt-1.5 text-current">{label}</p>
     </div>
+  );
+}
+
+const PILL_TONE: Record<string, string> = {
+  GOING: "bg-green-soft text-green",
+  MAYBE: "bg-amber-soft text-amber",
+  DECLINED: "bg-red-soft text-red",
+};
+
+function StatusPill({ status }: { status: string }) {
+  return (
+    <span
+      className={`rounded-full px-2.5 py-0.5 font-mono text-[12.5px] font-semibold ${
+        PILL_TONE[status] ?? "bg-paper text-ink-soft"
+      }`}
+    >
+      {statusLabel[status] ?? status}
+    </span>
   );
 }

@@ -5,22 +5,22 @@ import { googleCalendarUrl, outlookCalendarUrl } from "@/lib/ics";
 import { prisma } from "@/lib/prisma";
 import { RsvpPanel } from "./rsvp-panel";
 
-function formatDateTime(date: Date): string {
-  return date.toLocaleString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 function formatDate(date: Date): string {
   return date.toLocaleDateString("en-GB", {
     weekday: "long",
     day: "numeric",
     month: "long",
+  });
+}
+
+function formatShort(date: Date): string {
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+
+function formatTime(date: Date): string {
+  return date.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
   });
 }
 
@@ -90,64 +90,78 @@ export default async function InvitePage({
     outlook: outlookCalendarUrl(calInput),
   };
 
+  const placesLeft = event.guestCap
+    ? Math.max(event.guestCap - counts.going, 0)
+    : null;
+
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 p-6">
-      <header className="flex flex-col gap-1">
-        <p className="text-sm text-zinc-500">You&apos;re invited by</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold tracking-tight">
+    <main className="mx-auto flex w-full max-w-[560px] flex-1 flex-col gap-4 px-5 py-9">
+      <div className="card relative px-8 pt-9 pb-8 shadow-[0_2px_0_var(--color-line),0_16px_40px_rgba(23,37,30,0.08)]">
+        <div className="absolute top-[22px] right-[22px]">
+          <span className="stamp">
+            {closed
+              ? "RSVP closed"
+              : `Reply by ${formatShort(event.rsvpDeadline)}`}
+          </span>
+        </div>
+
+        <header className="flex flex-col">
+          <p className="field-label text-green">You&apos;re invited by</p>
+          <h1 className="text-ink mt-0.5 font-serif text-[42px] leading-[1.05] font-bold tracking-[-0.02em]">
             {event.host.name}
           </h1>
           {verified ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
-              <svg
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                className="h-3.5 w-3.5"
+            <span className="text-green mt-1 inline-flex items-center gap-1.5 text-[12.5px] font-semibold">
+              <span
                 aria-hidden="true"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M16.7 5.3a1 1 0 0 1 0 1.4l-7.5 7.5a1 1 0 0 1-1.4 0l-3.5-3.5a1 1 0 1 1 1.4-1.4l2.8 2.79 6.8-6.79a1 1 0 0 1 1.4 0Z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              Verified host
+                className="bg-green inline-block h-2 w-2 rounded-full"
+              />
+              Verified host · invited you directly
             </span>
           ) : null}
-        </div>
-      </header>
+        </header>
 
-      <section className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold">{event.title}</h2>
-        <p className="text-zinc-700 dark:text-zinc-300">
-          {formatDateTime(event.startsAt)}
-        </p>
-        {event.location ? (
-          <p className="text-zinc-600 dark:text-zinc-400">{event.location}</p>
-        ) : null}
-      </section>
-
-      <section className="rounded-xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/40">
-        <p className="font-semibold text-amber-900 dark:text-amber-200">
-          Please reply by {formatDate(event.rsvpDeadline)}
-        </p>
-        <p className="mt-1 text-sm text-amber-800 dark:text-amber-300">
-          {event.whyDeadline}
-        </p>
-      </section>
-
-      {closed ? (
-        <section className="rounded-xl border border-zinc-200 p-6 text-center dark:border-zinc-800">
-          <p className="font-medium">RSVPs are now closed</p>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Thanks for your interest — {firstName(event.host.name)} is no longer
-            taking responses for this event.
-          </p>
+        <section className="mt-6 flex flex-col gap-3">
+          <h2 className="font-serif text-[27px] font-semibold">
+            {event.title}
+          </h2>
+          <div className="text-ink-soft font-mono text-sm leading-[1.8]">
+            <div>{formatDate(event.startsAt)}</div>
+            <div>
+              {formatTime(event.startsAt)}
+              {event.location ? ` · ${event.location}` : ""}
+            </div>
+            {placesLeft !== null ? (
+              <div>
+                {placesLeft} of {event.guestCap} places left
+              </div>
+            ) : null}
+          </div>
         </section>
-      ) : (
-        <RsvpPanel slug={event.slug} isFull={full} calendar={calendar} />
-      )}
+
+        <section className="border-amber bg-amber-soft mt-5 rounded-r-[10px] border-l-[3px] p-4 text-[14.5px] leading-[1.55]">
+          <strong>Why {formatShort(event.rsvpDeadline)}?</strong>{" "}
+          {event.whyDeadline}
+        </section>
+
+        {closed ? (
+          <section className="text-ink-soft mt-6 text-center text-[15px]">
+            <p className="text-ink font-medium">RSVPs are now closed</p>
+            <p className="mt-1 text-sm">
+              The RSVP window has closed — contact {firstName(event.host.name)}{" "}
+              directly if your plans change.
+            </p>
+          </section>
+        ) : (
+          <div className="mt-6">
+            <RsvpPanel slug={event.slug} isFull={full} calendar={calendar} />
+          </div>
+        )}
+      </div>
+
+      <p className="text-ink-soft text-center text-[12.5px]">
+        Shareable by link, text, or WhatsApp — no account needed.
+      </p>
     </main>
   );
 }

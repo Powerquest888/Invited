@@ -4,13 +4,12 @@ export interface CalendarLinks {
   outlook: string;
 }
 
-const linkClass =
-  "rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900";
+const linkClass = "btn btn-ghost !px-4 !py-2 !text-sm !font-semibold";
 
 export function AddToCalendar({ links }: { links: CalendarLinks }) {
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm font-medium">Add to calendar</p>
+      <p className="field-label">Add to calendar</p>
       <div className="flex flex-wrap gap-2">
         <a href={links.ics} download className={linkClass}>
           Apple / .ics
