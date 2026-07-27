@@ -13,17 +13,25 @@ export async function GET(req: NextRequest) {
       orderBy: { startsAt: "asc" },
     });
 
-    const result = events.map((event) => ({
-      id: event.id,
-      title: event.title,
-      slug: event.slug,
-      location: event.location,
-      startsAt: event.startsAt,
-      endsAt: event.endsAt,
-      rsvpDeadline: event.rsvpDeadline,
-      guestCap: event.guestCap,
-      counts: computeRsvpCounts(event.rsvps),
-    }));
+    const result = events.map((event) => {
+      const c = computeRsvpCounts(event.rsvps);
+      return {
+        id: event.id,
+        title: event.title,
+        slug: event.slug,
+        location: event.location,
+        startsAt: event.startsAt,
+        endsAt: event.endsAt,
+        rsvpDeadline: event.rsvpDeadline,
+        guestCap: event.guestCap,
+        counts: {
+          going: c.going,
+          maybe: c.maybe,
+          declined: c.declined,
+          noResponse: event.rsvps.length === 0 ? 0 : Math.max(0, (event.guestCap ?? event.rsvps.length) - c.responded),
+        },
+      };
+    });
 
     return NextResponse.json(result);
   } catch {
